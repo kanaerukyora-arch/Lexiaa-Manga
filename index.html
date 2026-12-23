@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tintaku — Baca Manga, Manhwa & Manhua</title>
-<meta name="description" content="Tintaku: tempat baca manga, manhwa, dan manhua bahasa Indonesia.">
+<title>Lexiaa Manga — Baca Manga, Manhwa & Manhua</title>
+<link rel="icon" href="/img/icon.png"><link rel="apple-touch-icon" href="/img/icon.png">
+<meta name="description" content="Lexiaa Manga: tempat baca manga, manhwa, dan manhua bahasa Indonesia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -288,20 +289,38 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .totop{position:fixed;right:1.1rem;bottom:6rem;z-index:45;background:var(--accent);color:#fff;border:0;opacity:0;transform:translateY(20px) scale(.8);pointer-events:none;transition:all .4s var(--ease)}
 .totop.on{opacity:1;transform:none;pointer-events:auto}
 @media (min-width:861px){.totop{bottom:1.5rem}.toast{bottom:2rem}}
+
+.logo i{background:#0a0614!important}
+.chips.scroll .chip{flex:0 0 auto;white-space:nowrap}
+.slide .sbg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(14px) saturate(1.3);z-index:0;transform:none;opacity:.55!important}
+.slide .shade{position:absolute;inset:0;z-index:0;transform:none;opacity:1!important;background:linear-gradient(to top,var(--surface) 12%,color-mix(in srgb,var(--surface) 70%,transparent) 55%,transparent)}
+.slide>:not(.sbg):not(.shade){position:relative;z-index:1}
+#splash{position:fixed;inset:0;z-index:999;background:#07040f;display:grid;place-items:center;animation:spOut .5s 2.3s forwards}
+#splash div{position:relative;width:min(75vw,340px);aspect-ratio:600/533}
+#splash img{position:absolute;inset:0;width:100%;opacity:0;animation:.9s cubic-bezier(.2,.8,.2,1) forwards}
+#splash .l{animation-name:inL}
+#splash .p{animation-name:inP;animation-delay:.45s;animation-duration:1.1s}
+#splash .t{animation-name:inT;animation-delay:1.1s}
+#splash .m{animation-name:inT;animation-delay:1.4s}
+@keyframes inL{from{opacity:0;transform:translate(-25px,30px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes inP{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
+@keyframes inT{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div><img class="l" src="/img/l.png" alt=""><img class="p" src="/img/p.png" alt=""><img class="t" src="/img/t.png" alt=""><img class="m" src="/img/m.png" alt=""></div></div>
 <div class="progress" id="progress"></div>
 <header class="top" id="top">
   <div class="wrap">
-    <a class="logo" href="#/beranda"><i>墨</i>Tintaku</a>
+    <a class="logo" href="#/beranda"><i><img src="/img/mark.png" alt="" style="width:100%"></i>Lexiaa Manga</a>
     <nav class="nav" id="nav"></nav>
     <a class="fake-search" href="#/cari" id="fs"></a>
     <div class="top-actions" id="topActions"></div>
   </div>
 </header>
 <main id="app"></main>
-<footer id="foot"><div class="wrap"><span>© Tintaku — baca komik. Sumber data: Komiku.</span><span>Manga · Manhwa · Manhua</span></div></footer>
+<footer id="foot"><div class="wrap"><span>© Lexiaa Manga — baca komik. Sumber data: Komiku.</span><span>Manga · Manhwa · Manhua</span></div></footer>
 <nav class="tabbar" id="tabbar"></nav>
 <button class="icon-btn totop" id="totop" aria-label="Kembali ke atas"></button>
 <div class="toast" id="toast"></div>
@@ -373,7 +392,7 @@ V.beranda=()=>{
   const pop=POP.slice(0,10),baru=NEW.slice(0,12),top=PICK.slice(0,6);
   const cont=S.history.slice(0,4);
   return `<div class="wrap">
-  <div class="hero rv">${feat.map((m,i)=>`<div class="slide ${i?"":"on"}" style="--c:${m.h}">
+  <div class="hero rv">${feat.map((m,i)=>`<div class="slide ${i?"":"on"}" style="--c:${m.h}"><img class="sbg" src="${img(m.cover)}" alt="" referrerpolicy="no-referrer" onerror="imgFail(this)"><i class="shade"></i>
      <div><div class="tags"><span>Pilihan minggu ini</span><span class="star">${TYPE_INFO[m.type][0]}</span></div>
        <h1>${esc(m.title)}</h1><p>${m.synopsis}</p>
        <div class="acts"><a class="btn primary rip" href="#/baca/${m.id}/${lastRead(m.id)?.ch||1}">${ic("play",1)} ${lastRead(m.id)?"Lanjut baca":"Mulai baca"}</a><a class="btn rip" href="#/komik/${m.id}">Detail</a></div></div>
@@ -471,21 +490,9 @@ V.riwayat=()=>`<div class="wrap"><div class="page-title rv" style="display:flex;
 V.favorit=()=>{const a=S.favs.map(byId).filter(Boolean);return `<div class="wrap"><div class="page-title rv"><h1>Favorit</h1><p>${a.length?a.length+" komik tersimpan di rak Anda.":"Rak pribadi Anda."}</p></div>
   ${a.length?`<div class="grid">${a.map(card).join("")}</div>`:empty("♡","Rak masih kosong","Tekan “Simpan ke Favorit” di halaman komik untuk menyimpannya.",1)}</div>`};
 
-V.profil=()=>{
-  const total=Object.values(S.read).reduce((n,a)=>n+a.length,0),lv=Math.floor(total/10)+1,toNext=10-total%10;
-  const fg={};Object.keys(S.read).forEach(id=>byId(id)?.genres.forEach(g=>fg[g]=(fg[g]||0)+S.read[id].length));
-  const topG=Object.entries(fg).sort((a,b)=>b[1]-a[1])[0]?.[0]||"—";
-  return `<div class="wrap"><div class="page-title rv"><h1>Profil</h1></div>
-  <div class="panel rv"><div class="profile-top"><div class="avatar">${esc((S.name||"P")[0].toUpperCase())}</div>
-    <div style="flex:1;min-width:12rem"><h2 style="font-size:1.6rem">${esc(S.name)}</h2><p class="muted">${esc(S.bio)}</p>
-    <div class="tags" style="margin-top:.6rem"><span>Level ${lv}</span><span>${toNext} chapter lagi ke level ${lv+1}</span></div><div class="bar" style="max-width:20rem"><i style="width:${(total%10)*10}%"></i></div></div></div></div>
-  <div class="kpis">${[[total,"Chapter dibaca"],[Object.keys(S.read).length,"Judul dibuka"],[S.favs.length,"Favorit"],[topG,"Genre andalan"]].map((k,i)=>`<div class="kpi rv" style="--i:${i}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div>
-  <div class="two-col"><div class="panel rv"><h3>Ubah profil</h3><p>Disimpan di perangkat ini saja.</p>
-    <label class="field"><span>Nama</span><input class="input" id="pname" maxlength="24" value="${esc(S.name)}"></label>
-    <label class="field"><span>Bio</span><input class="input" id="pbio" maxlength="80" value="${esc(S.bio)}"></label>
-    <button class="btn primary rip" data-act="saveProfile">Simpan</button></div>
-   <div class="panel rv menu" style="--i:1"><a href="#/favorit">${ic("heart")} Favorit <span>${S.favs.length}</span></a><a href="#/riwayat">${ic("clock")} Riwayat <span>${S.history.length}</span></a><a href="#/pengaturan">${ic("gear")} Pengaturan <span>›</span></a><a href="#/jelajah">${ic("compass")} Jelajah komik </a></div></div></div>`;
-};
+V.profil=()=>`<div class="wrap" style="max-width:520px"><div class="page-title rv"><h1>Profil</h1></div>
+  <div class="panel rv" style="text-align:center"><img src="/img/mark.png" alt="" width="96" style="background:#0a0614;border-radius:24px"><h3>Masuk atau daftar dulu</h3><p>Login atau daftar untuk menyimpan data kamu, seperti favorit dan riwayat baca.</p>
+  <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem"><button class="btn primary rip" data-act="soon">Masuk</button><button class="btn rip" data-act="soon">Daftar</button></div></div></div>`;
 
 const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${S[key]==v?"on":""}" data-act="set" data-k="${key}" data-v="${v}">${l}</button>`).join("")}</div>`;
 const sw=(key)=>`<button class="switch ${S[key]?"on":""}" data-act="toggle" data-k="${key}" role="switch" aria-checked="${S[key]}"></button>`;
@@ -549,7 +556,7 @@ function render(){
   $("#tabbar").style.display=reading?"none":"";document.body.style.paddingBottom=reading?"0":"";
   $("#top").classList.remove("hide");$("#tabbar").classList.remove("hide");
   paintShell(route);
-  document.title=(route=="komik"&&byId(p[0])?byId(p[0]).title:route=="baca"&&byId(p[0])?`${byId(p[0]).title} Ch. ${p[1]}`:(NAV.find(n=>n[0]==route)||[0,route[0].toUpperCase()+route.slice(1)])[1])+" — Tintaku";
+  document.title=(route=="komik"&&byId(p[0])?byId(p[0]).title:route=="baca"&&byId(p[0])?`${byId(p[0]).title} Ch. ${p[1]}`:(NAV.find(n=>n[0]==route)||[0,route[0].toUpperCase()+route.slice(1)])[1])+" — Lexiaa Manga";
   window.scrollTo(0,0);
   if(route=="jelajah")paintFilters();
   if(route=="cari"){if($("#q").value)$("#q").dispatchEvent(new Event("input",{bubbles:true}));paintSearch();$("#q").focus()}
@@ -561,6 +568,7 @@ function slide(i){const s=$$(".slide"),d=$$(".dots button");if(!s.length)return;
 
 /* ============ AKSI KLIK ============ */
 const ACT={
+ soon:()=>toast("Login dan daftar segera hadir"),
  slide:el=>{slide(+el.dataset.i);clearInterval(heroT);heroT=setInterval(()=>slide(),6000)},
  filter:el=>{F[el.dataset.k]=el.dataset.v;location.hash="#/jelajah?"+new URLSearchParams(F)},
  more:async()=>{try{page++;const a=await loadF();more=a.length>0;M=[...M,...a.filter(x=>!M.includes(x))];paintFilters()}catch(e){page--;toast(e.message)}},
