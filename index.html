@@ -326,7 +326,8 @@ const save=()=>{try{localStorage.setItem("tintaku",JSON.stringify(S))}catch(e){}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DB={};const byId=id=>DB[id];
-const img=u=>u?"/api/img?u="+encodeURIComponent(u):"";
+const img=u=>u?esc(u.replace(/^http:/,"https:")):"";
+function imgFail(el){if(!el.dataset.p){el.dataset.p=1;el.src="/api/img?u="+encodeURIComponent(el.getAttribute("src"))}else if(el.dataset.k)el.alt="Gambar gagal dimuat: "+new URL(el.dataset.k).hostname;else el.remove()}
 function add(x){const o=DB[x.id]||{synopsis:"",h:[...x.id].reduce((a,c)=>a+c.charCodeAt(0),0)%360,genres:[],author:"",status:"",list:[],chapters:""};
  for(const k in x)if(x[k]&&x[k].length!==0)o[k]=x[k];
  o.type=["manga","manhwa","manhua"].find(t=>(o.type||"").includes(t))||"manga";if(x.latest&&!o.list.length)o.chapters=x.latest;return DB[x.id]=o}
@@ -356,7 +357,7 @@ let toastT;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2200)}
 
 /* ============ KOMPONEN ============ */
-const cover=m=>`<div class="cover" style="--c:${m.h}"><img src="${img(m.cover)}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="this.remove()"><span class="cv-type ${m.type}">${m.type}</span></div>`;
+const cover=m=>`<div class="cover" style="--c:${m.h}"><img src="${img(m.cover)}" alt="" referrerpolicy="no-referrer" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="imgFail(this)"><span class="cv-type ${m.type}">${m.type}</span></div>`;
 const card=(m,i=0,extra="")=>`<a class="card rv ${extra}" style="--i:${i%8}" href="#/komik/${m.id}">${cover(m)}<div class="card-meta"><b>${esc(m.title)}</b><span><em style="font-style:normal">${m.chapters?"Ch. "+m.chapters:""}</em><em style="font-style:normal">${TYPE_INFO[m.type][0]}</em></span></div></a>`;
 const head=(small,title,href)=>`<div class="sec-head rv"><h2><small>${small}</small>${title}</h2>${href?`<a class="more" href="${href}">Lihat semua ${ic("right").replace("<svg",'<svg width="14" height="14"')}</a>`:""}</div>`;
 const empty=(g,t,d,btn)=>`<div class="empty rv"><div class="big">${g}</div><b>${t}</b><p>${d}</p>${btn?`<p style="margin-top:1.25rem"><a class="btn primary rip" href="#/jelajah">Jelajahi komik</a></p>`:""}</div>`;
@@ -444,7 +445,7 @@ V.komik=p=>{
   </div>`;
 };
 
-function pageArt(m,ch,p){return `<div class="rv in" style="position:relative"><img src="${img(PAGES[p-1])}" alt="Halaman ${p}" loading="lazy" style="display:block;width:100%"></div>`}
+function pageArt(m,ch,p){return `<div class="rv in" style="position:relative"><img src="${img(PAGES[p-1])}" alt="Halaman ${p}" referrerpolicy="no-referrer" data-k="${img(PAGES[p-1])}" onerror="imgFail(this)" loading="lazy" style="display:block;width:100%"></div>`}
 let pgIdx=1;
 V.baca=p=>{
   const m=byId(p[0]),ch=p[1],i=m?m.list.findIndex(c=>c.n==ch):-1;if(i<0)return V.none();
