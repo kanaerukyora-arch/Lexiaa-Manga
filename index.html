@@ -389,7 +389,7 @@ V.beranda=()=>{
 };
 function histItem(h,i=0){const m=byId(h.id);if(!m)return"";return `<a class="item rv" style="--i:${i%4}" href="#/baca/${m.id}/${h.ch}">${cover(m)}<div class="body"><b>${esc(m.title)}</b><small>Chapter ${h.ch} · ${agoMs(h.t)}</small><div class="bar"><i style="width:${Math.min(100,Math.max(3,h.ch/(m.chapters||h.ch)*100))}%"></i></div></div></a>`}
 
-let F={tipe:"semua",genre:"semua",status:q.get("status")||"semua",urut:"populer"};
+let F={tipe:"semua",genre:"semua",status:"semua",urut:"populer"};
 function filtered(){return F.urut=="a-z"?[...M].sort((a,b)=>a.title.localeCompare(b.title)):M}
 const chipSet=(key,opts)=>opts.map(([v,l])=>`<button class="chip rip ${F[key]==v?"on":""}" data-act="filter" data-k="${key}" data-v="${esc(v)}">${l}</button>`).join("");
 function jelajahBody(){const a=filtered();return `<p class="muted rv" style="margin:1.25rem 0 .9rem;font-size:.88rem">${a.length} judul dimuat</p>${a.length?`<div class="grid">${a.map(card).join("")}</div>${more?`<p style="text-align:center;margin:1.5rem"><button class="btn rip" data-act="more">Muat lebih banyak</button></p>`:""}`:empty("空","Tidak ada yang cocok","Coba ubah pilihan tipe, genre, atau status.")}`}
