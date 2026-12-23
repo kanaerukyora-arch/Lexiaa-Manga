@@ -327,6 +327,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 @media(max-width:340px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(min-width:1000px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+.hero{touch-action:pan-y}
+.slide>.scard{align-items:stretch}
+.sthumb{flex:0 0 auto;width:clamp(5.5rem,20vw,10rem);aspect-ratio:3/4;object-fit:cover;border-radius:12px;align-self:center}
 </style>
 </head>
 <body>
@@ -415,7 +418,7 @@ V.beranda=()=>{
   return `<div class="wrap">
   <div class="hero rv">${feat.map((m,i)=>`<div class="slide ${i?"":"on"}" style="--c:${m.h}"><img class="sbg" src="${img(m.cover)}" alt="" referrerpolicy="no-referrer" onerror="imgFail(this)"><i class="shade"></i>
      <span class="pill">Pilihan minggu ini</span><span class="pill num">${i+1}/${feat.length}</span>
-     <div class="scard">${cover(m)}<div><h2>${esc(m.title)}</h2><p>${esc(m.synopsis||"")}</p>
+     <div class="scard"><img class="sthumb" src="${img(m.cover)}" alt="" referrerpolicy="no-referrer" onerror="imgFail(this)"><div><h2>${esc(m.title)}</h2><p>${esc(m.synopsis||"")}</p>
        <div class="acts"><a class="btn primary rip" href="${lastRead(m.id)?`#/baca/${m.id}/${lastRead(m.id).ch}`:`#/komik/${m.id}`}">${ic("play",1)} ${lastRead(m.id)?"Lanjut":"Baca"}</a><a class="btn rip" href="#/komik/${m.id}">Detail</a></div></div></div></div>`).join("")}
      <div class="dots">${feat.map((_,i)=>`<button class="${i?"":"on"}" data-act="slide" data-i="${i}" aria-label="Slide ${i+1}"></button>`).join("")}</div>
   </div>
@@ -424,7 +427,7 @@ V.beranda=()=>{
   <section>${head("Paling banyak dibaca","Populer saat ini","#/jelajah?urut=populer")}<div class="row ranks">${pop.map((m,i)=>`<div class="rank" data-n="${i+1}">${card(m,i)}</div>`).join("")}</div></section>
   <section>${head("Baru saja terbit","Update terbaru","#/jelajah?urut=terbaru")}<div class="grid">${baru.map(card).join("")}</div></section>
   <section>${head("Cari sesuai selera","Jelajahi genre")}<div class="chips">${GENRES.map((g,i)=>`<a class="chip rv rip" style="--i:${i%10}" href="#/jelajah?genre=${encodeURIComponent(g)}">${g}</a>`).join("")}</div></section>
-  <section>${head("Acak hari ini","Rekomendasi","#/jelajah")}<div class="list two">${top.map((m,i)=>`<a class="item rv" style="--i:${i%4}" href="#/komik/${m.id}">${cover(m)}<div class="body"><b>${esc(m.title)}</b><small>${TYPE_INFO[m.type][0]} · ${esc(m.info||"")}</small></div></a>`).join("")}</div></section>
+  <section>${head("Acak hari ini","Rekomendasi","#/jelajah?urut=acak")}<div class="list two">${top.map((m,i)=>`<a class="item rv" style="--i:${i%4}" href="#/komik/${m.id}">${cover(m)}<div class="body"><b>${esc(m.title)}</b><small>${TYPE_INFO[m.type][0]} · ${esc(m.info||"")}</small></div></a>`).join("")}</div></section>
   </div>`;
 };
 function histItem(h,i=0){const m=byId(h.id);if(!m)return"";return `<a class="item rv" style="--i:${i%4}" href="#/baca/${m.id}/${h.ch}">${cover(m)}<div class="body"><b>${esc(m.title)}</b><small>Chapter ${h.ch} · ${agoMs(h.t)}</small><div class="bar"><i style="width:${Math.min(100,Math.max(3,h.ch/(m.chapters||h.ch)*100))}%"></i></div></div></a>`}
@@ -435,7 +438,7 @@ const chipSet=(key,opts)=>opts.map(([v,l])=>`<button class="chip rip ${F[key]==v
 function jelajahBody(){const a=filtered();return `<p class="muted rv" style="margin:1.25rem 0 .9rem;font-size:.88rem">${a.length} judul dimuat</p>${a.length?`<div class="grid">${a.map(card).join("")}</div>${more?`<p style="text-align:center;margin:1.5rem"><button class="btn rip" data-act="more">Muat lebih banyak</button></p>`:""}`:empty("空","Tidak ada yang cocok","Coba ubah pilihan tipe, genre, atau status.")}`}
 V.jelajah=(p,q)=>{
   F={tipe:q.get("tipe")||"semua",genre:q.get("genre")||"semua",status:q.get("status")||"semua",urut:q.get("urut")||"populer"};
-  return `<div class="wrap"><div class="page-title rv"><h1>Jelajah</h1><p>Semua manga, manhwa, dan manhua dalam satu rak.</p></div>
+  return `<div class="wrap"><div class="page-title rv"><h1>${{populer:"Populer",terbaru:"Update Terbaru",acak:"Rekomendasi Acak"}[q.get("urut")]||"Jelajah"}</h1><p>Semua manga, manhwa, dan manhua dalam satu rak.</p></div>
   <div id="filters" style="display:grid;gap:.6rem">
    <div class="chips scroll" data-f="tipe"></div><div class="chips scroll" data-f="genre"></div>
    <div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between"><div class="chips scroll" data-f="status"></div><div class="chips scroll" data-f="urut"></div></div>
@@ -455,7 +458,7 @@ V.cari=(p,q)=>`<div class="wrap"><div class="page-title rv"><h1>Cari</h1><p>Keti
 function paintSearch(){
   const q=$("#q").value.trim().toLowerCase(),el=$("#sbody");
   if(!q){el.innerHTML=`${S.searches.length?`<div class="sec-head"><h2 style="font-size:1.1rem">Pencarian terakhir</h2><button class="more" data-act="clearSearch">Hapus</button></div><div class="chips" style="margin-bottom:2rem">${S.searches.map(s=>`<button class="chip rip" data-act="doSearch" data-v="${esc(s)}">${ic("clock").replace("<svg",'<svg width="13" height="13"')} ${esc(s)}</button>`).join("")}</div>`:""}
-    <div class="sec-head"><h2 style="font-size:1.1rem">Sedang ramai dicari</h2></div><div class="grid">${POP.map(card).join("")}</div>`;observe();return}
+    <div class="sec-head"><h2 style="font-size:1.1rem">Coba baca ini</h2></div><div class="grid">${[...new Set([...PICK,...NEW])].map(card).join("")}</div>`;observe();return}
   const r=M;
   el.innerHTML=r.length?`<p class="muted" style="margin-bottom:1rem;font-size:.88rem">${r.length} hasil untuk “${esc(q)}”</p><div class="grid">${r.map(card).join("")}</div>`:empty("？","Tidak ditemukan",`Tidak ada komik yang cocok dengan “${esc(q)}”.`);
   observe();
@@ -479,7 +482,8 @@ V.komik=p=>{
       <button class="btn rip" data-act="fav" data-id="${m.id}">${ic("heart",fav)} <span>${fav?"Tersimpan":"Simpan ke Favorit"}</span></button>
      </div></div></div>
   <section><div class="sec-head rv"><h2><small>${m.chapters} chapter</small>Daftar chapter</h2><button class="btn ghost rip" data-act="chSort">${ic("sort")} ${chDesc?"Terbaru":"Terlama"}</button></div>
-   <div class="list two">${chs.map((c,i)=>`<a class="ch rv ${read.includes(c.n)?"read":""}" style="--i:${i%6}" href="#/baca/${m.id}/${c.n}"><i class="dot"></i><b>Chapter ${c.n}</b><small>${c.date}</small></a>`).join("")}</div></section>
+   <input class="input" id="chq" inputmode="decimal" placeholder="Cari nomor chapter, contoh: 120" aria-label="Cari chapter" style="width:100%;margin-bottom:.9rem"><p class="muted" id="chnone" style="display:none">Chapter tidak ditemukan.</p>
+   <div class="list two">${chs.map((c,i)=>`<a data-n="${c.n}" class="ch rv ${read.includes(c.n)?"read":""}" style="--i:${i%6}" href="#/baca/${m.id}/${c.n}"><i class="dot"></i><b>Chapter ${c.n}</b><small>${c.date}</small></a>`).join("")}</div></section>
   ${sim.length?`<section>${head("Mungkin Anda suka","Komik serupa")}<div class="row">${sim.map(card).join("")}</div></section>`:""}
   </div>`;
 };
@@ -591,7 +595,8 @@ const ACT={
  soon:()=>toast("Login dan daftar segera hadir"),
  slide:el=>{slide(+el.dataset.i);clearInterval(heroT);heroT=setInterval(()=>slide(),6000)},
  filter:el=>{F[el.dataset.k]=el.dataset.v;location.hash="#/jelajah?"+new URLSearchParams(F)},
- more:async()=>{try{page++;const a=await loadF();more=a.length>0;M=[...M,...a.filter(x=>!M.includes(x))];paintFilters()}catch(e){page--;toast(e.message)}},
+ more:async()=>{if(busy||!more)return;busy=true;const n=seq;try{page++;const a=await loadF();if(n!=seq)return;const b=a.filter(x=>!M.includes(x));more=b.length>0;M.push(...b);
+   const g=$("#jbody .grid");if(g){g.insertAdjacentHTML("beforeend",b.map(card).join(""));$("#jbody p").textContent=M.length+" judul dimuat";observe()}if(!more)$('[data-act="more"]')?.remove()}catch(e){page--;toast(e.message)}finally{busy=false}},
  fav:el=>{const id=el.dataset.id,on=!isFav(id);keep(byId(id));S.favs=on?[id,...S.favs]:S.favs.filter(x=>x!=id);save();
    const sv=$("svg",el);sv.setAttribute("fill",on?"currentColor":"none");sv.classList.remove("pop");sv.getBoundingClientRect();sv.classList.add("pop");
    const sp=$("span",el);if(sp)sp.textContent=on?"Tersimpan":"Simpan ke Favorit";toast(on?"Ditambahkan ke Favorit":"Dihapus dari Favorit")},
@@ -643,13 +648,21 @@ function onScroll(){
 addEventListener("scroll",onScroll,{passive:true});
 addEventListener("hashchange",go);
 const loadF=()=>getList({page,order:{populer:"meta_value_num",terbaru:"modified",acak:"rand"}[F.urut]||"meta_value_num",tipe:F.tipe=="semua"?"":F.tipe,genre:F.genre=="semua"?"":F.genre.toLowerCase().replace(/ /g,"-"),status:F.status=="semua"?"":F.status});
-let seq=0;
+let seq=0,busy=false;
+addEventListener("scroll",()=>{if(location.hash.startsWith("#/jelajah")&&$('[data-act="more"]')&&innerHeight+scrollY>document.documentElement.scrollHeight-900)ACT.more()},{passive:true});
+let tx=null,ty=0;
+addEventListener("touchstart",e=>{const h=e.target.closest(".hero");tx=h?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+ if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy))return;const a=$$(".slide"),c=a.findIndex(x=>x.classList.contains("on"));if(c<0)return;
+ slide((c+(dx<0?1:-1)+a.length)%a.length);clearInterval(heroT);heroT=setInterval(()=>slide(),6000)},{passive:true});
+document.addEventListener("input",e=>{if(e.target.id!="chq")return;const v=e.target.value.trim().replace(",",".");$$(".ch").forEach(c=>c.style.display=c.dataset.n.includes(v)?"":"none");
+ $("#chnone").style.display=$$(".ch").some(c=>c.style.display!="none")?"none":""});
 async function go(){const n=++seq,[path,qs=""]=(location.hash.slice(2)||"beranda").split("?"),[r,id,ch]=path.split("/"),q=new URLSearchParams(qs);
  clearInterval(heroT);$("#app").innerHTML=`<div class="wrap">${empty("読","Memuat…","Mengambil data komik.")}</div>`;observe();
  try{
   if(!POP.length)POP=await getList({order:"meta_value_num"});
-  if(r=="beranda"){if(!NEW.length)[NEW,PICK]=await Promise.all([getList({order:"modified"}),getList({order:"rand"})])}
-  if(r=="jelajah"){F={tipe:q.get("tipe")||"semua",genre:q.get("genre")||"semua",status:q.get("status")||"semua",urut:q.get("urut")||"populer"};page=1;const a=await loadF();if(n!=seq)return;M=a;more=a.length>0}
+  if(r=="beranda"||r=="cari"){if(!NEW.length)[NEW,PICK]=await Promise.all([getList({order:"modified"}),getList({order:"rand"})])}
+  if(r=="jelajah"){F={tipe:q.get("tipe")||"semua",genre:q.get("genre")||"semua",status:q.get("status")||"semua",urut:q.get("urut")||"populer"};page=1;const a=await loadF();for(let i=0;i<2&&a.length;i++){page++;const b=await loadF().catch(()=>[]);a.push(...b.filter(x=>!a.includes(x)));if(!b.length)break}if(n!=seq)return;M=a;more=a.length>0}
   if(r=="cari")M=[];
   if(r=="komik"||r=="baca"){add(await api({do:"detail",id}))}
   if(r=="baca"){const c=byId(id).list.find(c=>c.n==ch);PAGES=c?await api({do:"pages",id:c.s}):[];PAGES_PER_CH=PAGES.length||1}
