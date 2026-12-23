@@ -1,6 +1,6 @@
 const {load}=require("cheerio");
-const H={"User-Agent":"Mozilla/5.0","Referer":"https://komiku.org/"};
-async function get(sub,path){for(const d of ["komiku.org","komiku.id"]){try{const r=await fetch(`https://${sub}${d}${path}`,{headers:H});if(r.ok)return load(await r.text())}catch(e){}}throw Error("Komiku tidak bisa dihubungi")}
+const H={"User-Agent":"Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36","Referer":"https://komiku.org/","Accept":"text/html,application/xhtml+xml,*/*;q=0.8","Accept-Language":"id-ID,id;q=0.9,en;q=0.5"};
+async function get(sub,path){const log=[];for(const d of ["komiku.org","komiku.id"]){const host=sub+d;try{const r=await fetch(`https://${host}${path}`,{headers:H,signal:AbortSignal.timeout(8000)});if(r.ok)return load(await r.text());log.push(`${host}: HTTP ${r.status} (${r.headers.get("server")||"?"})`)}catch(e){log.push(`${host}: ${e.cause?.code||e.message}`)}}throw Error("Komiku tidak bisa dihubungi | "+log.join(" | "))}
 const slug=h=>(h||"").split("/manga/")[1]?.split(/[?#]/)[0].replace(/\/$/,"");
 const src=i=>["data-src","data-lazy-src","src"].map(a=>i.attr(a)).find(u=>u&&!u.includes("lazy.jpg")&&!u.startsWith("data:"))||"";
 const abs=u=>u.startsWith("//")?"https:"+u:u;
