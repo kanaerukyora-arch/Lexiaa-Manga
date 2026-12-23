@@ -306,6 +306,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 @keyframes inP{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
 @keyframes inT{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
+
+.hero{min-height:0;height:clamp(21rem,52vw,27rem)}
+.slide{display:flex;flex-direction:column;justify-content:flex-end;padding:.8rem .8rem 2.2rem;gap:0}
+.slide .sbg{filter:blur(16px) saturate(1.2);opacity:.8!important}
+.slide .shade{background:linear-gradient(to top,rgba(8,6,14,.85),rgba(8,6,14,.2))}
+.slide>.pill{position:absolute!important;top:.9rem;left:.9rem;padding:.35rem .8rem;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:.75rem;font-weight:700}
+.slide>.pill.num{left:auto;right:.9rem}
+.slide>.scard{display:flex;gap:.9rem;align-items:center;padding:.8rem;border-radius:20px;background:rgba(20,18,30,.65);border:1px solid rgba(255,255,255,.16);color:#fff;width:100%;max-width:46rem;margin:0 auto}
+.scard .cover{flex:0 0 auto;width:clamp(6rem,20vw,11rem)!important;transform:none!important;align-self:center}
+.scard .cover span{display:none}
+.scard>div:last-child{flex:1;min-width:0}
+.scard h2{font-size:clamp(1.05rem,3vw,2rem);line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.slide .scard p{color:#cfccda;font-size:.85rem;margin-top:.35rem}
+.scard .acts{margin-top:.7rem!important}
+.scard .btn{padding:.45rem .9rem;font-size:.82rem;color:#fff}
+.dots{left:0;right:0;justify-content:center;bottom:.8rem}
+.dots button{background:rgba(255,255,255,.35)}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:340px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -393,10 +414,9 @@ V.beranda=()=>{
   const cont=S.history.slice(0,4);
   return `<div class="wrap">
   <div class="hero rv">${feat.map((m,i)=>`<div class="slide ${i?"":"on"}" style="--c:${m.h}"><img class="sbg" src="${img(m.cover)}" alt="" referrerpolicy="no-referrer" onerror="imgFail(this)"><i class="shade"></i>
-     <div><div class="tags"><span>Pilihan minggu ini</span><span class="star">${TYPE_INFO[m.type][0]}</span></div>
-       <h1>${esc(m.title)}</h1><p>${m.synopsis}</p>
-       <div class="acts"><a class="btn primary rip" href="#/baca/${m.id}/${lastRead(m.id)?.ch||1}">${ic("play",1)} ${lastRead(m.id)?"Lanjut baca":"Mulai baca"}</a><a class="btn rip" href="#/komik/${m.id}">Detail</a></div></div>
-     ${cover(m)}</div>`).join("")}
+     <span class="pill">Pilihan minggu ini</span><span class="pill num">${i+1}/${feat.length}</span>
+     <div class="scard">${cover(m)}<div><h2>${esc(m.title)}</h2><p>${esc(m.synopsis||"")}</p>
+       <div class="acts"><a class="btn primary rip" href="${lastRead(m.id)?`#/baca/${m.id}/${lastRead(m.id).ch}`:`#/komik/${m.id}`}">${ic("play",1)} ${lastRead(m.id)?"Lanjut":"Baca"}</a><a class="btn rip" href="#/komik/${m.id}">Detail</a></div></div></div></div>`).join("")}
      <div class="dots">${feat.map((_,i)=>`<button class="${i?"":"on"}" data-act="slide" data-i="${i}" aria-label="Slide ${i+1}"></button>`).join("")}</div>
   </div>
   <div class="types">${Object.entries(TYPE_INFO).map(([k,v],i)=>`<a class="type-card rv rip" style="--i:${i}" href="#/jelajah?tipe=${k}"><b>${v[0]}</b><span><u>${v[1]} · </u></span><em>${v[2]}</em></a>`).join("")}</div>
@@ -435,7 +455,7 @@ V.cari=(p,q)=>`<div class="wrap"><div class="page-title rv"><h1>Cari</h1><p>Keti
 function paintSearch(){
   const q=$("#q").value.trim().toLowerCase(),el=$("#sbody");
   if(!q){el.innerHTML=`${S.searches.length?`<div class="sec-head"><h2 style="font-size:1.1rem">Pencarian terakhir</h2><button class="more" data-act="clearSearch">Hapus</button></div><div class="chips" style="margin-bottom:2rem">${S.searches.map(s=>`<button class="chip rip" data-act="doSearch" data-v="${esc(s)}">${ic("clock").replace("<svg",'<svg width="13" height="13"')} ${esc(s)}</button>`).join("")}</div>`:""}
-    <div class="sec-head"><h2 style="font-size:1.1rem">Sedang ramai dicari</h2></div><div class="chips">${POP.slice(0,8).map(m=>`<a class="chip rip" href="#/komik/${m.id}">${esc(m.title)}</a>`).join("")}</div>`;return}
+    <div class="sec-head"><h2 style="font-size:1.1rem">Sedang ramai dicari</h2></div><div class="grid">${POP.map(card).join("")}</div>`;observe();return}
   const r=M;
   el.innerHTML=r.length?`<p class="muted" style="margin-bottom:1rem;font-size:.88rem">${r.length} hasil untuk “${esc(q)}”</p><div class="grid">${r.map(card).join("")}</div>`:empty("？","Tidak ditemukan",`Tidak ada komik yang cocok dengan “${esc(q)}”.`);
   observe();
